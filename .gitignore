@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.zig-cache/
+zig-out/
+core/.zig-cache/
+site/public/damprint.wasm
+test-results/
+playwright-report/
+*.log
+.DS_Store
