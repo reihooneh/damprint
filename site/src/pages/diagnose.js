@@ -169,7 +169,7 @@ function renderResult(scn, res) {
   if (res.modelProb[0] > 0.2) {
     const chart = el('div');
     box.append(chart);
-    columns(chart, { labels: TAUS, values: res.tauPost, title: 'Days before first reading the leak began', mark: res.bestTau });
+    columns(chart, { labels: TAUS, values: res.tauPost, title: 'Leak began, days before visit 1', mark: res.bestTau });
   }
   box.append(el('p', { class: 'hint', text: 'A guide to where to look, not a building report.' }));
 }
