@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<!--#head-->
+<title>Method · Damprint</title>
+<meta name="description" content="How Damprint models water in a wall, runs it backwards with adjoints, and compares explanations by Bayesian evidence.">
+<script type="module" src="assets/js/method.js"></script>
+</head>
+<body data-page="method">
+<!--#header-->
+<main id="main">
+  <section class="section prose">
+    <p class="kicker" data-n="§">Method</p>
+    <h1>How a damp wall is read backwards.</h1>
+    <p class="lede">Damprint is an inverse problem: given a handful of meter readings, which hidden cause produced them? It answers with probabilities, not a single guess, and every number comes from one engine written in Zig and compiled to WebAssembly.</p>
+  </section>
+
+  <section class="section prose" aria-labelledby="m1">
+    <p class="kicker" data-n="01">The forward model</p>
+    <h2 id="m1">How water moves once it is in the wall</h2>
+    <p>Water in a lining spreads by capillary action, slides slowly down under gravity, and dries back into the room. On a grid of cells that is</p>
+    <div class="eq">dC/dt = D·(∂²C/∂x² + ∂²C/∂y²)  +  v·∂C/∂y  −  λ·C  +  leak</div>
+    <p>with no flow through the floor, ceiling or ends, so water running down collects along the skirting. The update is explicit, with a time step small enough that no cell can ever go negative, and it is written as a sparse matrix so that its exact transpose is available for the next step. Try it:</p>
+    <div class="sheet demo">
+      <p class="sheet-title">A leak switched on in a plasterboard wall</p>
+      <canvas class="sim-canvas" id="sim" width="96" height="64" role="img" aria-label="Moisture spreading from a leak over time"></canvas>
+      <div class="field-row">
+        <div class="field"><label for="sim-d">Spreading D (m²/day)</label><div class="slider-row"><input id="sim-d" type="range" min="1" max="12" value="4"><span class="mono" id="sim-d-v">0.004</span></div></div>
+        <div class="field"><label for="sim-v">Downward drift v (m/day)</label><div class="slider-row"><input id="sim-v" type="range" min="0" max="10" value="4"><span class="mono" id="sim-v-v">0.04</span></div></div>
+      </div>
+      <p class="status" id="sim-t">day 0</p>
+    </div>
+  </section>
+
+  <section class="section prose" aria-labelledby="m2">
+    <p class="kicker" data-n="02">Running it backwards</p>
+    <h2 id="m2">One backwards run per reading, not one forwards run per guess</h2>
+    <p>A leak could be in any of ~1,000 cells and could have started any of 12 times ago, on six versions of the material: about 72,000 forward simulations per survey. Instead, Damprint uses the <b>adjoint</b>. A reading is a weighted sum of cells, <span class="mono">r = wᵀC</span>. Because the model is linear, the effect of a leak in cell <i>j</i> is the <i>j</i>-th entry of</p>
+    <div class="eq">sensitivity = dt/area · Σₘ (Mᵀ)ᵐ w</div>
+    <p>So one run of the transposed update, starting from the meter's position, prices a leak in every cell for every start time at once. The tests check this against forward runs to ten significant figures.</p>
+    <svg class="diagram" viewBox="0 0 640 210" role="img" aria-label="Forward runs go from each guessed leak to all meters; one backwards run goes from a meter to all cells">
+      <text x="20" y="22" class="d-title">Forward: one run per guess</text>
+      <text x="340" y="22" class="d-title">Backwards: one run per reading</text>
+      <rect x="20" y="40" width="270" height="150" class="d-box"/>
+      <rect x="340" y="40" width="280" height="150" class="d-box"/>
+      <circle cx="80" cy="90" r="7" fill="#2a8fb0"/><circle cx="150" cy="130" r="7" fill="#2a8fb0"/><circle cx="110" cy="160" r="7" fill="#2a8fb0"/>
+      <rect x="230" y="70" width="12" height="12" fill="#b7791f"/><rect x="230" y="140" width="12" height="12" fill="#b7791f"/>
+      <path d="M87 90 L228 77M87 92 L228 145M157 130 L228 79M157 132 L228 146M117 160 L228 80M117 160 L228 148" class="d-arrow"/>
+      <text x="32" y="182">each guess → every meter</text>
+      <rect x="400" y="100" width="12" height="12" fill="#b7791f"/>
+      <path d="M400 106 L360 60M400 106 L360 170M412 106 L600 60M412 106 L600 170M406 100 L480 52M406 112 L520 180" class="d-back"/>
+      <text x="352" y="182">one meter → every cell, every start</text>
+    </svg>
+  </section>
+
+  <section class="section prose" aria-labelledby="m3">
+    <p class="kicker" data-n="03">Weighing the evidence</p>
+    <h2 id="m3">Suspects compete on evidence, not on fit</h2>
+    <p>Every explanation predicts <span class="mono">reading = b + a·s</span>: a dry level <i>b</i>, a strength <i>a</i> ≥ 0, and a shape <i>s</i> (the leak's sensitivity, the fade with height of rising damp, or the coldness map for condensation). Damprint integrates <i>b</i> and <i>a</i> out exactly, a Gaussian integral with a truncation term for <i>a</i> ≥ 0, to get each explanation's <b>evidence</b>, <span class="mono">p(readings | explanation)</span>. A leak is really 72,000 explanations, so its evidence is their average: it pays for its flexibility unless the data demand it. That is Occam's razor done with arithmetic.</p>
+    <div class="eq">P(cause | readings)  ∝  P(cause) · ∫∫ p(readings | b, a, cause) p(b) p(a) db da</div>
+    <div class="sheet demo">
+      <p class="sheet-title">Change one reading of the shower case and watch the odds</p>
+      <div class="field"><label for="ev-v">Reading at the mixer (1.6 m across, 1.2 m up)</label><div class="slider-row"><input id="ev-v" type="range" min="8" max="40" step="0.5" value="22"><span class="mono" id="ev-vv">22</span></div></div>
+      <div id="ev-bars"></div>
+    </div>
+  </section>
+
+  <section class="section prose" aria-labelledby="m4">
+    <p class="kicker" data-n="04">What to do next</p>
+    <h2 id="m4">Where to measure, and where to cut</h2>
+    <p><b>Next reading.</b> Damprint takes the strongest explanations, predicts the whole wall under each, and scores every spot by how much they disagree relative to the meter's noise, <span class="mono">½·log(1 + spread²/σ²)</span>: the leading term of the expected information from a reading there.</p>
+    <p><b>The hole.</b> Over every axis-aligned rectangle of cells (with a 2-D prefix sum and a sliding edge, so it is exhaustive and exact) it finds the smallest one holding at least 80% of the leak's position probability.</p>
+  </section>
+
+  <section class="section prose" aria-labelledby="honesty">
+    <p class="kicker" data-n="05">The honesty check</p>
+    <h2 id="honesty">Does a 90% region hold the leak 90% of the time?</h2>
+    <p>This makes random leaks on a 3 × 2.4 m plasterboard wall with the engine's own generator, reads 24 spots with noise, and asks Damprint where the leak is, right here in your browser. A well-calibrated method should catch the true leak inside its 90% region about 9 times in 10.</p>
+    <div class="btn-row"><button class="btn" id="calib-run" type="button">Run 12 random walls</button></div>
+    <p class="status" id="calib-status" role="status" aria-live="polite"></p>
+    <div class="table-scroll"><table class="calib-table" id="calib"><thead><tr><th>Wall</th><th>Leak at</th><th>P(leak)</th><th>In 90% region</th><th>In hole</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="section prose" aria-labelledby="m6">
+    <p class="kicker" data-n="06">Limits</p>
+    <h2 id="m6">What Damprint does not know</h2>
+    <ul class="facts">
+      <li>The spreading rates are lumped, illustrative values for three linings, each tried at six speeds. Real walls vary more.</li>
+      <li>A leak is modelled as one steady source. Two leaks, or one that only runs during showers, will fit less well; the fit check warns when nothing fits.</li>
+      <li>Meters read differently on different materials. Use the same meter and setting for every reading.</li>
+      <li>It suggests where to look first. It is not a building inspection, and it does not replace a licensed plumber.</li>
+    </ul>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>

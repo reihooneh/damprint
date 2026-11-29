@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<!--#head-->
+<title>Diagnose a wall · Damprint</title>
+<meta name="description" content="Enter moisture-meter readings on a wall and see whether it is a leak, rising damp or condensation, and where to open it.">
+<script type="module" src="assets/js/diagnose.js"></script>
+</head>
+<body data-page="diagnose">
+<!--#header-->
+<main id="main">
+  <div class="tool-head">
+    <h1>Diagnose a wall</h1>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+  <div class="tool">
+    <section class="sheet" aria-labelledby="setup-h">
+      <h2 class="sheet-title" id="setup-h">1 · The wall</h2>
+      <div class="errors" id="errors" role="alert"></div>
+      <div class="field">
+        <label for="example">Start from</label>
+        <select id="example">
+          <option value="">A blank wall</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="w">Width (m)</label><input id="w" type="number" min="0.5" max="8" step="0.05" value="3"></div>
+        <div class="field"><label for="h">Height (m)</label><input id="h" type="number" min="0.5" max="4" step="0.05" value="2.4"></div>
+      </div>
+      <div class="field"><label for="material">Lining</label><select id="material"></select></div>
+      <div class="field"><label for="noise">Meter repeatability (± reading)</label><input id="noise" type="number" min="0.3" max="6" step="0.1" value="1.2"></div>
+      <fieldset>
+        <legend>Cold surfaces</legend>
+        <label class="check"><input id="external" type="checkbox"> This is an outside wall</label>
+        <label class="check"><input id="cold-left" type="checkbox"> Left end meets an outside wall</label>
+        <label class="check"><input id="cold-right" type="checkbox"> Right end meets an outside wall</label>
+      </fieldset>
+      <fieldset>
+        <legend>Window (optional)</legend>
+        <label class="check"><input id="has-window" type="checkbox"> There is a window</label>
+        <div class="field-row">
+          <div class="field"><label for="wx0">Left (m)</label><input id="wx0" type="number" step="0.05" value="1"></div>
+          <div class="field"><label for="wx1">Right (m)</label><input id="wx1" type="number" step="0.05" value="2"></div>
+          <div class="field"><label for="wy0">Bottom (m)</label><input id="wy0" type="number" step="0.05" value="0.9"></div>
+          <div class="field"><label for="wy1">Top (m)</label><input id="wy1" type="number" step="0.05" value="2.1"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Known pipe run (optional)</legend>
+        <label class="check"><input id="has-pipe" type="checkbox"> I know where a pipe runs</label>
+        <div class="field-row">
+          <div class="field"><label for="px0">From across (m)</label><input id="px0" type="number" step="0.05" value="1.5"></div>
+          <div class="field"><label for="py0">From up (m)</label><input id="py0" type="number" step="0.05" value="0"></div>
+          <div class="field"><label for="px1">To across (m)</label><input id="px1" type="number" step="0.05" value="1.5"></div>
+          <div class="field"><label for="py1">To up (m)</label><input id="py1" type="number" step="0.05" value="1.2"></div>
+        </div>
+      </fieldset>
+      <details class="io">
+        <summary>Save, load or share</summary>
+        <div class="btn-row">
+          <button class="btn btn-quiet" id="export" type="button">Show as JSON</button>
+          <button class="btn btn-quiet" id="share" type="button">Copy share link</button>
+        </div>
+        <div class="field"><label for="json">Scenario JSON (paste to load, 64 KB max)</label><textarea id="json" spellcheck="false"></textarea></div>
+        <button class="btn btn-quiet" id="import" type="button">Load from JSON</button>
+      </details>
+    </section>
+
+    <section class="wall-box sheet" aria-labelledby="wall-h">
+      <h2 class="sheet-title" id="wall-h">2 · Readings · click the wall to add one</h2>
+      <div id="wall"></div>
+      <div class="layer-tabs" role="group" aria-label="What to show on the wall">
+        <button type="button" data-layer="belief" aria-pressed="true">Where it comes from</button>
+        <button type="button" data-layer="damp" aria-pressed="false">Fitted damp</button>
+        <button type="button" data-layer="gain" aria-pressed="false">Where to measure</button>
+        <button type="button" data-layer="none" aria-pressed="false">Readings only</button>
+      </div>
+      <div class="legend">
+        <span><i class="swatch sw-belief"></i>more likely source</span>
+        <span><i class="swatch sw-hole"></i>smallest hole to open</span>
+        <span><i class="swatch sw-next"></i>best next reading</span>
+      </div>
+      <div class="add-row" aria-label="Add or edit a reading">
+        <div class="field"><label for="rx">Across (m)</label><input id="rx" type="number" step="0.05" value="1"></div>
+        <div class="field"><label for="ry">Up (m)</label><input id="ry" type="number" step="0.05" value="1"></div>
+        <div class="field"><label for="rv">Reading</label><input id="rv" type="number" step="0.5" min="0" max="100" value="20"></div>
+        <div class="field"><label for="rd">Day</label><input id="rd" type="number" step="1" min="0" max="30" value="0"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-quiet" id="add" type="button">Add reading</button>
+        <button class="btn btn-quiet" id="clear" type="button">Clear readings</button>
+        <button class="btn" id="run" type="button">Diagnose</button>
+      </div>
+      <p class="hint">Readings are in the meter's own units (% WME on most meters). "Day" is days after your first visit, so repeat readings on a later day help date the leak.</p>
+      <div class="table-scroll"><table class="readings-table" id="table"><thead><tr><th>#</th><th>Across</th><th>Up</th><th>Reading</th><th>Day</th><th aria-label="Remove"></th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="stack" aria-labelledby="res-h">
+      <div class="sheet">
+        <h2 class="sheet-title" id="res-h">3 · Diagnosis</h2>
+        <div id="result"><p class="muted">Add at least three readings and press Diagnose.</p></div>
+      </div>
+      <div class="sheet">
+        <h2 class="sheet-title">The wall, opened up</h2>
+        <div class="scene-box small" id="scene"></div>
+        <p class="hint">Drag to turn. The surface floating in front is the belief map: the higher, the likelier the water enters there.</p>
+      </div>
+    </section>
+  </div>
+</main>
+<!--#footer-->
+</body>
+</html>

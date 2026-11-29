@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<!--#head-->
+<title>Damprint · find the leak before you cut the wall open</title>
+<meta name="description" content="Damprint reads moisture-meter readings backwards to tell a leak from rising damp or condensation, and shows where to open the wall.">
+<script type="module" src="assets/js/home.js"></script>
+</head>
+<body data-page="home">
+<!--#header-->
+<main id="main">
+  <section class="hero">
+    <div>
+      <p class="kicker" data-n="§1">Bayesian inference for damp walls</p>
+      <h1>Find the leak <em>before</em> you cut the wall open.</h1>
+      <p class="lede">A moisture meter tells you a wall is wet. Damprint tells you <b>why</b>: it weighs a hidden leak against rising damp, condensation and a normal wall, finds where the water is coming in, roughly when it started, and the smallest patch of wall worth opening.</p>
+      <div class="cta">
+        <a class="btn" href="diagnose.html">Diagnose a wall</a>
+        <a class="btn btn-quiet" href="cases.html">See four worked cases</a>
+      </div>
+    </div>
+    <figure class="hero-figure" aria-labelledby="hero-cap">
+      <div class="scene-box" id="hero-scene"></div>
+      <figcaption id="hero-cap" class="figure-note">
+        <span><i class="swatch sw-belief"></i>belief: where the water comes from</span>
+        <span><i class="swatch sw-damp"></i>fitted damp on the lining</span>
+        <span><i class="swatch sw-next"></i>measure next</span>
+        <span id="hero-status" class="mono">working out the shower case…</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="section" aria-labelledby="four">
+    <p class="kicker" data-n="§2">Four explanations compete</p>
+    <h2 id="four">Every damp wall has a suspect list.</h2>
+    <p class="lede">Each one leaves a different print on the wall. Damprint scores how well each fits your readings <i>without being tuned to them</i>, so a flexible explanation cannot win just by bending.</p>
+    <div class="verdict-strip">
+      <div class="sheet"><b>A leak</b><span>A peak around one point that has spread and slid down for some days.</span></div>
+      <div class="sheet"><b>Rising damp</b><span>Wettest at the floor, fading with height, the same all along.</span></div>
+      <div class="sheet"><b>Condensation</b><span>Wettest where the wall is coldest: ceiling line, outside corners, window.</span></div>
+      <div class="sheet"><b>Nothing wrong</b><span>Readings scattered around the material's normal dry level.</span></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how">
+    <p class="kicker" data-n="§3">How it works</p>
+    <h2 id="how">Read the wall backwards.</h2>
+    <div class="steps">
+      <div class="sheet step"><h3>Model the wall</h3><p>Water entering a wall spreads by capillary action, slides down under gravity and dries back into the room. Damprint simulates that on a grid of about a thousand cells.</p></div>
+      <div class="sheet step"><h3>Run it in reverse</h3><p>One backwards (adjoint) run from each reading says how a leak in <i>any</i> cell, started at <i>any</i> of twelve times, would show up at that meter. About 80,000 suspects, priced from a few dozen runs.</p></div>
+      <div class="sheet step"><h3>Weigh the evidence</h3><p>Each suspect's dry level and strength are integrated out exactly, so suspects compete on evidence alone. The result: odds for each cause, a map, a start time and where to measure next.</p></div>
+    </div>
+  </section>
+
+  <section class="section split" aria-labelledby="out">
+    <div>
+      <p class="kicker" data-n="§4">What you get</p>
+      <h2 id="out">A plan for where to look, with honest odds.</h2>
+      <ul class="facts">
+        <li><b>Odds for each cause</b>, so you fix the right thing: a leak, a failed damp course or a ventilation problem.</li>
+        <li><b>The smallest hole</b> that holds 80% of the chance of finding the source, found exactly over every rectangle.</li>
+        <li><b>When it started</b>, which matters to insurers who treat sudden and gradual damage differently.</li>
+        <li><b>Where to measure next</b>: the one spot where the strongest explanations disagree most.</li>
+        <li><b>A fit check</b> that warns you when none of the explanations fits the numbers.</li>
+      </ul>
+    </div>
+    <div class="sheet">
+      <p class="sheet-title">Is it honest? Tested on walls with known leaks</p>
+      <p>On 100 synthetic walls with random leaks, the region Damprint says holds the source 90% of the time held it <b class="mono">96</b> times, and its "open here" hole (80% claimed) held it <b class="mono">90</b> times. It errs on the side of a bigger hole. The <a href="method.html#honesty">method page</a> reruns this check in your browser.</p>
+      <p class="small muted">The wall model uses lumped, illustrative spreading rates for three common linings, each tried at six speeds. It is a guide to where to look, not a building report.</p>
+    </div>
+  </section>
+</main>
+<!--#footer-->
+</body>
+</html>
