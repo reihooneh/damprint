@@ -31,12 +31,12 @@ export function columns(host, { labels, values, title, mark = -1, unit = '' }) {
   clear(host);
   const W = 340;
   const H = 150;
-  const pad = { l: 8, r: 8, t: 22, b: 26 };
+  const pad = { l: 8, r: 8, t: 30, b: 26 };
   const n = values.length;
   const bw = (W - pad.l - pad.r) / n;
   const max = Math.max(...values, 1e-12);
   const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img', 'aria-label': title });
-  root.append(svg('text', { x: pad.l, y: 14, class: 'chart-title', text: title }));
+  root.append(svg('text', { x: pad.l, y: 18, class: 'chart-title', text: title }));
   values.forEach((v, i) => {
     const h = (H - pad.t - pad.b) * (v / max);
     const x = pad.l + i * bw;
