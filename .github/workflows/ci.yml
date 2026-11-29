@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Zig engine, unit and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Zig 0.17.1, packages and the test browser
+        run: |
+          pip install ziglang==0.17.1
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Engine tests (adjoint vs forward, exact evidence, calibration, hostile and maximum input)
+        run: npm run test:core
+      - name: Build the wasm engine and the site
+        run: npm run build
+      - name: Unit tests (validation, share links, JS/Zig buffer layout)
+        run: npm run test:unit
+      - name: Browser tests at 390, 820 and 1440 px
+        run: npm run test:e2e
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
